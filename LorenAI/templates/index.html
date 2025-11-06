@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>LorenAI</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            color: #00bfff;
+            margin-top: 30px;
+            font-size: 3em;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .chat-box {
+            background-color: #1a1a1a;
+            width: 65%;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 20px;
+            min-height: 300px;
+            text-align: left;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.2);
+        }
+
+        .user {
+            color: #00bfff;
+            font-weight: bold;
+        }
+
+        .loren {
+            color: #ffffff;
+            margin-top: 10px;
+        }
+
+        .thinking {
+            color: #aaaaaa;
+            font-style: italic;
+        }
+
+        .input-area {
+            margin-top: 20px;
+        }
+
+        input {
+            width: 70%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1em;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #00bfff;
+            border: none;
+            color: black;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #00ffff;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #00bfff;
+            border-radius: 50%;
+            border-top: 3px solid transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>LorenAI</h1>
+
+    <div class="chat-box" id="chat-box">
+        <p class="loren">👋 Willkommen bei LorenAI (Made by Loren Aliu)</p>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Frag mich etwas..." />
+        <button onclick="sendMessage()">Senden</button>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("user-input");
+            const message = input.value.trim();
+            const chatBox = document.getElementById("chat-box");
+
+            if (!message) return;
+
+            chatBox.innerHTML += `<p class="user">Du: ${message}</p>`;
+            chatBox.innerHTML += `<p class="thinking" id="thinking">LorenAI denkt nach... <span class='spinner'></span></p>`;
+            input.value = "";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+                document.getElementById("thinking").remove();
+                chatBox.innerHTML += `<p class="loren"><strong>LorenAI:</strong> ${data.reply}</p>`;
+            } catch (error) {
+                document.getElementById("thinking").remove();
+                chatBox.innerHTML += `<p class="loren">Fehler: ${error}</p>`;
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
